@@ -5,16 +5,17 @@
 """
 
 # These scripts were written to run from the repository root: they shell out to
-# "python convert_to_yolo_format.py", import root-level modules such as
-# inference_screen_crop, and reference paths like weights/ and medSample/.
-# Anchor both sys.path and the working directory to the repo root so they keep
-# working now that they live in tests/.
+# monitoring/convert_to_yolo_format.py, import modules such as
+# inference_screen_crop that now live in monitoring/, and reference paths like
+# weights/ and medSample/. Anchor sys.path and the working directory
+# accordingly so they keep working from tests/.
 import os as _os
 import sys as _sys
 
 REPO_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
-if REPO_ROOT not in _sys.path:
-    _sys.path.insert(0, REPO_ROOT)
+for _p in (REPO_ROOT, _os.path.join(REPO_ROOT, "monitoring")):
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
 _os.chdir(REPO_ROOT)
 
 
@@ -103,7 +104,7 @@ def main():
     print("🧪 MongoDB API 功能測試")
     print("=" * 50)
     print("注意: 如果測試失敗，請先重啟 Flask 應用程式")
-    print("重啟指令: pkill -f web_app.py && python web_app.py")
+    print("重啟指令: pkill -f web_app.py && python monitoring/web_app.py")
     print("=" * 50)
     print()
     

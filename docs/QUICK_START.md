@@ -4,17 +4,17 @@
 
 ### 1. Single Image (Original functionality)
 ```bash
-python screen_crop_demo.py -i your_image.jpg -o output_folder
+python monitoring/screen_crop_demo.py -i your_image.jpg -o output_folder
 ```
 
 ### 2. Batch Processing (Full featured)
 ```bash
-python screen_crop_demo.py -f /path/to/images/ -o output_folder
+python monitoring/screen_crop_demo.py -f /path/to/images/ -o output_folder
 ```
 
 ### 3. Simple Batch Processing (Streamlined)
 ```bash
-python batch_screen_crop.py input_folder output_folder
+python monitoring/batch_screen_crop.py input_folder output_folder
 ```
 
 ## 📁 What You Get
@@ -43,17 +43,17 @@ output_folder/
 
 **No screens detected?**
 ```bash
-python screen_crop_demo.py -f your_folder/ -o output --box_threshold 0.2
+python monitoring/screen_crop_demo.py -f your_folder/ -o output --box_threshold 0.2
 ```
 
 **Too many small detections?**
 ```bash
-python screen_crop_demo.py -f your_folder/ -o output --iou_threshold 0.2
+python monitoring/screen_crop_demo.py -f your_folder/ -o output --iou_threshold 0.2
 ```
 
 **Cropped screens cut off edges?**
 ```bash
-python screen_crop_demo.py -f your_folder/ -o output --bezel_expansion 0.1
+python monitoring/screen_crop_demo.py -f your_folder/ -o output --bezel_expansion 0.1
 ```
 
 ## 📊 Example Output

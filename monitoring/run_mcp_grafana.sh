@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Resolve sibling scripts and config regardless of where this is invoked from.
+cd "$(dirname "$0")"
+
 # Configuration
 # Default to localhost if not set
 export GRAFANA_URL="${GRAFANA_URL:-http://localhost:3000}"

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Resolve sibling scripts and config regardless of where this is invoked from.
+cd "$(dirname "$0")"
+
 # 定義顏色
 RED='\033[0;31m'
 GREEN='\033[0;32m'

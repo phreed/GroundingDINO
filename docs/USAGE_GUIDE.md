@@ -4,8 +4,8 @@
 
 ## 已創建的檔案
 
-1. **`convert_to_yolo_format.py`** - 主要轉換程式
-2. **`run_conversion.py`** - 簡化使用介面
+1. **`monitoring/convert_to_yolo_format.py`** - 主要轉換程式
+2. **`monitoring/run_conversion.py`** - 簡化使用介面
 3. **`tests/test_conversion.py`** - 測試腳本
 4. **`tests/test_multi_detection.py`** - 多螢幕檢測測試腳本
 5. **`docs/YOLO_CONVERSION_README.md`** - 詳細說明文件
@@ -66,7 +66,7 @@ frame_000008: 12 → 5 (移除7個重複)
 
 ```bash
 source .venv/bin/activate  # 先激活虛擬環境
-python run_conversion.py
+python monitoring/run_conversion.py
 ```
 
 程式會詢問：
@@ -78,7 +78,7 @@ python run_conversion.py
 #### 處理單張圖片（保留所有檢測，使用IoU過濾）：
 ```bash
 source .venv/bin/activate
-python convert_to_yolo_format.py \
+python monitoring/convert_to_yolo_format.py \
     --config_file groundingdino/config/GroundingDINO_SwinB_cfg.py \
     --checkpoint_path weights/groundingdino_swinb_cogcoor.pth \
     --input medSample/frame_000019.jpg \
@@ -91,7 +91,7 @@ python convert_to_yolo_format.py \
 #### 處理整個資料夾（自訂IoU閾值）：
 ```bash
 source .venv/bin/activate
-python convert_to_yolo_format.py \
+python monitoring/convert_to_yolo_format.py \
     --config_file groundingdino/config/GroundingDINO_SwinB_cfg.py \
     --checkpoint_path weights/groundingdino_swinb_cogcoor.pth \
     --input medSample/ \

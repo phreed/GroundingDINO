@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Resolve sibling scripts and config regardless of where this is invoked from.
+cd "$(dirname "$0")"
+
 # 醫療監控系統啟動腳本（無 Docker 版本）
 # 只啟動核心的 Medical MongoDB Exporter
 

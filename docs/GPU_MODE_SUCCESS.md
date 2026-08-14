@@ -37,7 +37,7 @@
 ### 啟動服務
 ```bash
 cd /etc/GroundDino/GroundingDINO/GroundingDINO/
-./run.sh
+./monitoring/run.sh
 ```
 
 ### 訪問 Web 介面
@@ -71,13 +71,13 @@ mv groundingdino groundingdino_source
 ### 2. 動態連結器路徑設置
 **問題**: `_C.so` 需要找到 PyTorch 的共享庫（`libc10.so`, `libtorch_cpu.so` 等）。
 
-**解決方案**: 在 `run.sh` 中設置 `LD_LIBRARY_PATH`：
+**解決方案**: 在 `monitoring/run.sh` 中設置 `LD_LIBRARY_PATH`：
 ```bash
 export LD_LIBRARY_PATH=/home/cluster/miniforge3/envs/webapp_mongo_gpu/lib/python3.10/site-packages/torch/lib:/home/cluster/miniforge3/envs/webapp_mongo_gpu/lib:$LD_LIBRARY_PATH
 ```
 
 ### 3. ctypes 預載入庫
-在 `web_app.py` 開頭使用 `ctypes.CDLL` 預載入 PyTorch 庫：
+在 `monitoring/web_app.py` 開頭使用 `ctypes.CDLL` 預載入 PyTorch 庫：
 ```python
 import ctypes
 ctypes.CDLL(libc10_path, mode=ctypes.RTLD_GLOBAL)

@@ -56,7 +56,7 @@
 pkill -f "python.*web_app.py"
 
 # 重新啟動 Flask
-python web_app.py
+python monitoring/web_app.py
 ```
 
 ### 步驟 2: 開啟 Web 介面

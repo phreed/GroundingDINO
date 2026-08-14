@@ -13,7 +13,7 @@
 
 ```bash
 # 1. 執行系統測試
-./test_medical_monitoring.sh
+./monitoring/test_medical_monitoring.sh
 
 # 2. 檢查服務狀態
 curl -f http://localhost:8000/metrics > /dev/null && echo "✅ Medical Exporter OK" || echo "❌ Medical Exporter Failed"
@@ -148,7 +148,7 @@ OSError: [Errno 98] Address already in use
 3. **重新啟動**
    ```bash
    # 手動啟動以查看詳細錯誤
-   python3 medical_mongodb_exporter.py --log-level DEBUG
+   python3 monitoring/medical_mongodb_exporter.py --log-level DEBUG
    ```
 
 #### ❌ 問題: 指標數據不更新
@@ -186,9 +186,9 @@ OSError: [Errno 98] Address already in use
 
 3. **重啟 Exporter**
    ```bash
-   ./stop_medical_monitoring.sh
+   ./monitoring/stop_medical_monitoring.sh
    sleep 5
-   ./start_medical_monitoring.sh
+   ./monitoring/start_medical_monitoring.sh
    ```
 
 #### ❌ 問題: 異常檢測不工作
@@ -372,7 +372,7 @@ OSError: [Errno 98] Address already in use
    docker system prune -f
    
    # 重新啟動
-   ./start_medical_monitoring.sh
+   ./monitoring/start_medical_monitoring.sh
    ```
 
 ---
@@ -487,9 +487,9 @@ docker-compose -f docker-compose.monitoring.yml logs grafana
 ### 重要配置檔案
 
 ```bash
-./prometheus.yml                # Prometheus 主配置
+./monitoring/prometheus.yml                # Prometheus 主配置
 ./alerts/medical_alerts.yml     # 警報規則
-./docker-compose.monitoring.yml # Docker 編排
+./monitoring/docker-compose.monitoring.yml # Docker 編排
 ./grafana/provisioning/         # Grafana 配置
 ```
 
@@ -497,9 +497,9 @@ docker-compose -f docker-compose.monitoring.yml logs grafana
 
 ```bash
 # 完全重啟系統
-./stop_medical_monitoring.sh
+./monitoring/stop_medical_monitoring.sh
 sleep 10
-./start_medical_monitoring.sh
+./monitoring/start_medical_monitoring.sh
 
 # 或分步重啟
 # 1. 停止監控服務
@@ -508,7 +508,7 @@ docker-compose -f docker-compose.monitoring.yml down
 # 2. 重啟 Medical Exporter
 pkill -f medical_mongodb_exporter.py
 sleep 5
-python3 medical_mongodb_exporter.py &
+python3 monitoring/medical_mongodb_exporter.py &
 
 # 3. 重啟監控服務
 docker-compose -f docker-compose.monitoring.yml up -d
@@ -520,7 +520,7 @@ docker-compose -f docker-compose.monitoring.yml up -d
 
 ```bash
 # 1. 強制停止所有服務
-./stop_medical_monitoring.sh
+./monitoring/stop_medical_monitoring.sh
 docker-compose -f docker-compose.monitoring.yml down -v
 pkill -9 -f medical_mongodb_exporter.py
 pkill -9 -f mongod
@@ -530,10 +530,10 @@ rm -f medical_exporter.pid medical_exporter.log
 rm -rf prometheus-data grafana-data
 
 # 3. 重新啟動
-./start_medical_monitoring.sh
+./monitoring/start_medical_monitoring.sh
 
 # 4. 驗證恢復
-./test_medical_monitoring.sh
+./monitoring/test_medical_monitoring.sh
 ```
 
 ---
@@ -550,7 +550,7 @@ rm -rf prometheus-data grafana-data
 
 ---
 
-**提醒**: 如果以上方法都無法解決問題，請執行 `./test_medical_monitoring.sh` 獲得完整的系統診斷報告，或聯繫技術支援團隊。
+**提醒**: 如果以上方法都無法解決問題，請執行 `./monitoring/test_medical_monitoring.sh` 獲得完整的系統診斷報告，或聯繫技術支援團隊。
 
 ---
 

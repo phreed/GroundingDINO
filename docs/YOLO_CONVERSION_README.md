@@ -14,8 +14,8 @@
 
 ## 檔案說明
 
-- `convert_to_yolo_format.py`: 主要轉換程式
-- `run_conversion.py`: 簡化的使用介面
+- `monitoring/convert_to_yolo_format.py`: 主要轉換程式
+- `monitoring/run_conversion.py`: 簡化的使用介面
 - `YOLO_CONVERSION_README.md`: 說明文件
 
 ## 安裝需求
@@ -32,7 +32,7 @@ pip install -e .
 ### 方法1: 使用簡化介面 (推薦)
 
 ```bash
-python run_conversion.py
+python monitoring/run_conversion.py
 ```
 
 按照提示選擇：
@@ -45,7 +45,7 @@ python run_conversion.py
 #### 處理單張圖片：
 
 ```bash
-python convert_to_yolo_format.py \
+python monitoring/convert_to_yolo_format.py \
     --config_file groundingdino/config/GroundingDINO_SwinB_cfg.py \
     --checkpoint_path weights/groundingdino_swinb_cogcoor.pth \
     --input /path/to/your/image.jpg \
@@ -58,7 +58,7 @@ python convert_to_yolo_format.py \
 #### 處理整個資料夾：
 
 ```bash
-python convert_to_yolo_format.py \
+python monitoring/convert_to_yolo_format.py \
     --config_file groundingdino/config/GroundingDINO_SwinB_cfg.py \
     --checkpoint_path weights/groundingdino_swinb_cogcoor.pth \
     --input /path/to/your/image/folder \
@@ -142,7 +142,7 @@ IoU過濾處理:
 如果您有自己的類別檔案，可以使用 `--classes_file` 參數指定：
 
 ```bash
-python convert_to_yolo_format.py \
+python monitoring/convert_to_yolo_format.py \
     --classes_file /path/to/your/classes.txt \
     [其他參數...]
 ```
@@ -162,7 +162,7 @@ images/
 
 ```bash
 # 多螢幕檢測模式 (保留所有檢測)
-python convert_to_yolo_format.py \
+python monitoring/convert_to_yolo_format.py \
     --config_file groundingdino/config/GroundingDINO_SwinB_cfg.py \
     --checkpoint_path weights/groundingdino_swinb_cogcoor.pth \
     --input images/ \
@@ -171,7 +171,7 @@ python convert_to_yolo_format.py \
     --keep_all
 
 # 單螢幕檢測模式 (只保留最高信心度)
-python convert_to_yolo_format.py \
+python monitoring/convert_to_yolo_format.py \
     --config_file groundingdino/config/GroundingDINO_SwinB_cfg.py \
     --checkpoint_path weights/groundingdino_swinb_cogcoor.pth \
     --input images/ \

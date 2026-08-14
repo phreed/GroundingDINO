@@ -21,7 +21,7 @@ pip install -r requirements.txt
 ### 基本用法
 
 ```bash
-python video_digit_extractor.py --video_path your_video.mkv --api_key your_openai_api_key
+python monitoring/video_digit_extractor.py --video_path your_video.mkv --api_key your_openai_api_key
 ```
 
 ### 參數說明
@@ -34,10 +34,10 @@ python video_digit_extractor.py --video_path your_video.mkv --api_key your_opena
 
 ```bash
 # 處理 medSample 資料夾中的影片
-python video_digit_extractor.py -v medSample/med20250812-9.mkv -k sk-your-api-key-here
+python monitoring/video_digit_extractor.py -v medSample/med20250812-9.mkv -k sk-your-api-key-here
 
 # 指定輸出目錄
-python video_digit_extractor.py -v medSample/med20250812-9.mkv -k sk-your-api-key-here -o my_analysis
+python monitoring/video_digit_extractor.py -v medSample/med20250812-9.mkv -k sk-your-api-key-here -o my_analysis
 ```
 
 ## 輸出結果

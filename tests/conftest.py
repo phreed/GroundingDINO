@@ -19,8 +19,13 @@ import os
 import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if REPO_ROOT not in sys.path:
-    sys.path.insert(0, REPO_ROOT)
+
+# monitoring/ holds convert_to_yolo_format.py, whose pure helpers are covered by
+# test_yolo_conversion.py. Those modules use flat imports of one another, so the
+# directory itself has to be importable.
+for _path in (REPO_ROOT, os.path.join(REPO_ROOT, "monitoring")):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
 MANUAL_SCRIPTS = {
     "test_camera_mode.py",

@@ -50,7 +50,7 @@
 source .venv/bin/activate
 
 # 多螢幕檢測 + IoU過濾
-python convert_to_yolo_format.py \
+python monitoring/convert_to_yolo_format.py \
     --config_file groundingdino/config/GroundingDINO_SwinB_cfg.py \
     --checkpoint_path weights/groundingdino_swinb_cogcoor.pth \
     --input medSample/ \

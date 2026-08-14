@@ -13,8 +13,8 @@ This enhanced version of GroundingDINO's inference script provides automatic scr
 
 ## Files
 
-- `inference_screen_crop.py` - Enhanced inference script with merging and cropping capabilities
-- `screen_crop_demo.py` - User-friendly demo script with single image and batch processing
+- `monitoring/inference_screen_crop.py` - Enhanced inference script with merging and cropping capabilities
+- `monitoring/screen_crop_demo.py` - User-friendly demo script with single image and batch processing
 - `SCREEN_CROPPING_README.md` - This documentation file
 
 ## Usage
@@ -22,13 +22,13 @@ This enhanced version of GroundingDINO's inference script provides automatic scr
 ### Single Image Processing
 
 ```bash
-python screen_crop_demo.py -i your_image.jpg -o output_folder
+python monitoring/screen_crop_demo.py -i your_image.jpg -o output_folder
 ```
 
 ### Batch Folder Processing
 
 ```bash
-python screen_crop_demo.py -f /path/to/image/folder/ -o output_folder
+python monitoring/screen_crop_demo.py -f /path/to/image/folder/ -o output_folder
 ```
 
 **Common Options:**
@@ -45,7 +45,7 @@ python screen_crop_demo.py -f /path/to/image/folder/ -o output_folder
 
 **Single image with custom settings:**
 ```bash
-python screen_crop_demo.py -i medical_frame.jpg -o results \
+python monitoring/screen_crop_demo.py -i medical_frame.jpg -o results \
   --box_threshold 0.25 \
   --iou_threshold 0.2 \
   --bezel_expansion 0.08
@@ -53,7 +53,7 @@ python screen_crop_demo.py -i medical_frame.jpg -o results \
 
 **Batch processing with high sensitivity:**
 ```bash
-python screen_crop_demo.py -f /path/to/medical/images/ -o batch_results \
+python monitoring/screen_crop_demo.py -f /path/to/medical/images/ -o batch_results \
   --box_threshold 0.2 \
   --text_prompt "monitor screen"
 ```

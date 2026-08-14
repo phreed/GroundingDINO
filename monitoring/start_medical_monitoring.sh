@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Resolve sibling scripts and config regardless of where this is invoked from.
+cd "$(dirname "$0")"
+
 # 醫療監控系統啟動腳本
 # 檢查 MongoDB 連接狀態，啟動 medical_mongodb_exporter.py，以及 Prometheus 和 Grafana 服務
 

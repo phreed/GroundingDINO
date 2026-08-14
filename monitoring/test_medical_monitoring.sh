@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Resolve sibling scripts and config regardless of where this is invoked from.
+cd "$(dirname "$0")"
+
 # 醫療監控系統整合測試腳本
 # 處理測試影片、驗證 MongoDB 數據寫入、檢查 Prometheus 指標輸出、驗證 Grafana 儀表板顯示
 

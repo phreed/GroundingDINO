@@ -8,14 +8,14 @@
 ---
 
 ## 1. 初始執行與權限設定
-- **問題**: 嘗試執行 `./run.sh` 時出現 `Permission denied`。
+- **問題**: 嘗試執行 `./monitoring/run.sh` 時出現 `Permission denied`。
 - **解決方案**:
   - 執行 `chmod +x run.sh` 賦予執行權限。
 
 ## 2. Conda 環境配置 (CPU 版本)
-- **問題 1**: `run.sh` 中的 Conda 路徑錯誤 (`/opt/conda/...`)。
+- **問題 1**: `monitoring/run.sh` 中的 Conda 路徑錯誤 (`/opt/conda/...`)。
 - **解決方案**:
-  - 修改 `run.sh`，將路徑更新為 `/home/cluster/miniforge3/etc/profile.d/conda.sh`。
+  - 修改 `monitoring/run.sh`，將路徑更新為 `/home/cluster/miniforge3/etc/profile.d/conda.sh`。
 - **問題 2**: 缺少指定的 Conda 環境 `webapp_mongo`。
 - **解決方案**:
   - 建立新環境：
@@ -57,7 +57,7 @@
 ## 5. 網路埠號衝突 (Port Conflict)
 - **問題**: Web 應用程式無法啟動，顯示 Port 3000 已被佔用 (`Address already in use`)。
 - **解決方案**:
-  - 修改 `web_app.py`，將連接埠從 `3000` 改為 `3001`：
+  - 修改 `monitoring/web_app.py`，將連接埠從 `3000` 改為 `3001`：
     ```python
     app.run(host='0.0.0.0', port=3001, debug=True)
     ```
@@ -128,8 +128,8 @@ python setup.py install
 ### 6.9 動態連結器問題
 - **問題**: Python 啟動後修改 `LD_LIBRARY_PATH` 無效，導致 `_C` 模組無法載入所需的 `libc10.so`。
 - **嘗試的解決方案**:
-  1. 在 `run.sh` 中設置 `LD_LIBRARY_PATH` ✅ (部分有效)
-  2. 在 `web_app.py` 開頭設置環境變數 ❌ (太晚)
+  1. 在 `monitoring/run.sh` 中設置 `LD_LIBRARY_PATH` ✅ (部分有效)
+  2. 在 `monitoring/web_app.py` 開頭設置環境變數 ❌ (太晚)
   3. 使用 `os.execve` 重啟 Python 進程 ❌ (複雜且不穩定)
   4. 使用 `ctypes.CDLL` 預載入庫 ⚠️ (有幫助但不完全)
 
@@ -156,22 +156,22 @@ python setup.py install
 - **GroundingDINO**: ✅ **GPU 模式已啟用** (C++ 擴展載入成功)
 - **執行指令**:
   ```bash
-  cd /etc/GroundDino/GroundingDINO/GroundingDINO/ && ./run.sh
+  cd /etc/GroundDino/GroundingDINO/GroundingDINO/ && ./monitoring/run.sh
   ```
 
 ### 關鍵修改檔案
-1. **`run.sh`**: 
+1. **`monitoring/run.sh`**: 
    - 更新 conda 路徑為 `/home/cluster/miniforge3/etc/profile.d/conda.sh`
    - 設置 `LD_LIBRARY_PATH` 包含 PyTorch 和 conda 庫路徑
    - 切換至 `webapp_mongo_gpu` 環境
    
-2. **`web_app.py`**: 
+2. **`monitoring/web_app.py`**: 
    - 添加 ctypes 預載入 PyTorch 庫（`libc10.so`, `libtorch_cpu.so`, `libtorch_cuda.so`）
    - 禁用 Flask reloader (`use_reloader=False`)
    - 修改 port 為 3001
    - 更新配置檔案路徑為 `groundingdino_source/config/...`
    
-3. **`video_screen_digit_extractor.py`**: 
+3. **`monitoring/video_screen_digit_extractor.py`**: 
    - 實作延遲導入機制避免過早載入 groundingdino
    - 更新配置檔案路徑為 `groundingdino_source/config/...`
    
@@ -244,7 +244,7 @@ GPU 記憶體: 61.37 GB
 ### 啟動服務
 ```bash
 cd /etc/GroundDino/GroundingDINO/GroundingDINO/
-./run.sh
+./monitoring/run.sh
 ```
 
 ### 測試 GPU 模式
@@ -298,7 +298,7 @@ pkill -f "python.*web_app.py"
 1. **重啟應用** (最簡單):
    ```bash
    pkill -f "python.*web_app.py"
-   cd /etc/GroundDino/GroundingDINO/GroundingDINO && ./run.sh
+   cd /etc/GroundDino/GroundingDINO/GroundingDINO && ./monitoring/run.sh
    ```
 
 2. **清理 CUDA 快取**:
@@ -308,7 +308,7 @@ pkill -f "python.*web_app.py"
    ```
 
 3. **減少批次大小或模型大小** (如果問題持續):
-   - 在 `web_app.py` 中調整 `frame_interval_seconds` 增加處理間隔
+   - 在 `monitoring/web_app.py` 中調整 `frame_interval_seconds` 增加處理間隔
    - 考慮使用較小的模型
 
 4. **檢查是否有其他 CUDA 程序**:
@@ -322,5 +322,5 @@ pkill -f "python.*web_app.py"
    ```
 
 **臨時解決方案**: 如果 GPU 模式不穩定，可以回退到 CPU 模式：
-- 修改 `web_app.py` 第284行：`cpu_only=True`
+- 修改 `monitoring/web_app.py` 第284行：`cpu_only=True`
 

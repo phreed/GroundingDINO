@@ -55,7 +55,7 @@ ffmpeg -re -stream_loop -1 -i test_video.mp4 \
 python3 -c "from mongo_manager import start_local_mongodb; start_local_mongodb()"
 
 # 啟動監控服務（如果使用）
-./start_medical_monitoring.sh
+./monitoring/start_medical_monitoring.sh
 ```
 
 ### 4. 運行視頻處理程序
@@ -63,7 +63,7 @@ python3 -c "from mongo_manager import start_local_mongodb; start_local_mongodb()
 #### 基本 RTSP 流處理
 
 ```bash
-python3 video_screen_digit_extractor.py \
+python3 monitoring/video_screen_digit_extractor.py \
   --camera \
   --rtsp_url rtsp://localhost:8554/stream1 \
   --api_key YOUR_OPENAI_API_KEY \
@@ -74,7 +74,7 @@ python3 video_screen_digit_extractor.py \
 #### 自定義參數
 
 ```bash
-python3 video_screen_digit_extractor.py \
+python3 monitoring/video_screen_digit_extractor.py \
   --camera \
   --rtsp_url rtsp://localhost:8554/stream1 \
   --api_key YOUR_API_KEY \
@@ -87,7 +87,7 @@ python3 video_screen_digit_extractor.py \
 #### 不使用 MongoDB（僅本地處理）
 
 ```bash
-python3 video_screen_digit_extractor.py \
+python3 monitoring/video_screen_digit_extractor.py \
   --camera \
   --rtsp_url rtsp://localhost:8554/stream1 \
   --api_key YOUR_API_KEY \
@@ -223,7 +223,7 @@ python3 -c "from mongo_manager import mongo_manager; mongo_manager.start_mongodb
 
 **A**: 檢查：
 1. MongoDB 是否有數據（`analyzed_at` 時間戳在最近 10 分鐘內）
-2. `medical_mongodb_exporter.py` 是否正在運行
+2. `monitoring/medical_mongodb_exporter.py` 是否正在運行
 3. 查詢是否使用了正確的標籤（session_id, device_model）
 
 ### Q: 處理速度太慢
@@ -247,13 +247,13 @@ python3 -c "from mongo_manager import start_local_mongodb; start_local_mongodb()
 sleep 3
 
 # 啟動監控服務
-./start_medical_monitoring.sh &
+./monitoring/start_medical_monitoring.sh &
 
 # 等待監控服務啟動
 sleep 5
 
 # 啟動 RTSP 流處理
-python3 video_screen_digit_extractor.py \
+python3 monitoring/video_screen_digit_extractor.py \
   --camera \
   --rtsp_url rtsp://localhost:8554/stream1 \
   --api_key YOUR_API_KEY \

@@ -4,16 +4,17 @@
 """
 
 # These scripts were written to run from the repository root: they shell out to
-# "python convert_to_yolo_format.py", import root-level modules such as
-# inference_screen_crop, and reference paths like weights/ and medSample/.
-# Anchor both sys.path and the working directory to the repo root so they keep
-# working now that they live in tests/.
+# monitoring/convert_to_yolo_format.py, import modules such as
+# inference_screen_crop that now live in monitoring/, and reference paths like
+# weights/ and medSample/. Anchor sys.path and the working directory
+# accordingly so they keep working from tests/.
 import os as _os
 import sys as _sys
 
 REPO_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
-if REPO_ROOT not in _sys.path:
-    _sys.path.insert(0, REPO_ROOT)
+for _p in (REPO_ROOT, _os.path.join(REPO_ROOT, "monitoring")):
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
 _os.chdir(REPO_ROOT)
 
 
@@ -32,7 +33,7 @@ def test_iou_filtering():
         print(f"\n--- 測試 IoU閾值: {iou_threshold} ---")
         
         cmd = [
-            "python3", "convert_to_yolo_format.py",
+            "python3", "monitoring/convert_to_yolo_format.py",
             "--config_file", "groundingdino/config/GroundingDINO_SwinB_cfg.py",
             "--checkpoint_path", "weights/groundingdino_swinb_cogcoor.pth",
             "--input", "medSample/frame_000019.jpg",
@@ -71,7 +72,7 @@ def compare_with_without_iou():
     # 不使用IoU過濾（設置非常高的閾值）
     print("\n1. 不使用IoU過濾 (iou_threshold=1.0):")
     cmd_no_iou = [
-        "python3", "convert_to_yolo_format.py",
+        "python3", "monitoring/convert_to_yolo_format.py",
         "--config_file", "groundingdino/config/GroundingDINO_SwinB_cfg.py",
         "--checkpoint_path", "weights/groundingdino_swinb_cogcoor.pth",
         "--input", "medSample/frame_000019.jpg",
@@ -93,7 +94,7 @@ def compare_with_without_iou():
     # 使用IoU過濾
     print("\n2. 使用IoU過濾 (iou_threshold=0.5):")
     cmd_with_iou = [
-        "python3", "convert_to_yolo_format.py",
+        "python3", "monitoring/convert_to_yolo_format.py",
         "--config_file", "groundingdino/config/GroundingDINO_SwinB_cfg.py",
         "--checkpoint_path", "weights/groundingdino_swinb_cogcoor.pth",
         "--input", "medSample/frame_000019.jpg",

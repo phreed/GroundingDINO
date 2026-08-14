@@ -1,4 +1,8 @@
-python convert_to_yolo_format.py \
+#!/bin/bash
+# Example invocations. Paths are relative to the repository root.
+cd "$(dirname "$0")/.."
+
+python monitoring/convert_to_yolo_format.py \
     --config_file groundingdino/config/GroundingDINO_SwinB_cfg.py \
     --checkpoint_path weights/groundingdino_swinb_cogcoor.pth \
     --input medSample/ \
@@ -6,7 +10,7 @@ python convert_to_yolo_format.py \
     --output_dir annotations_yolo
 
 
-python convert_to_yolo_format.py \
+python monitoring/convert_to_yolo_format.py \
     --config_file groundingdino/config/GroundingDINO_SwinT_OGC.py \
     --checkpoint_path /home/aic/.cache/huggingface/hub/models--ShilongLiu--GroundingDINO/snapshots/a94c9b567a2a374598f05c584e96798a170c56fb/groundingdino_swint_ogc.pth \
     --input medSample/ \
@@ -14,7 +18,7 @@ python convert_to_yolo_format.py \
     --output_dir annotations_yolo \
     --keep_all
 
-python convert_to_yolo_format.py \
+python monitoring/convert_to_yolo_format.py \
     --config_file groundingdino/config/GroundingDINO_SwinT_OGC.py \
     --checkpoint_path /home/aic/.cache/huggingface/hub/models--ShilongLiu--GroundingDINO/snapshots/a94c9b567a2a374598f05c584e96798a170c56fb/groundingdino_swint_ogc.pth \
     --input medSample/ \
@@ -23,7 +27,7 @@ python convert_to_yolo_format.py \
     --keep_all
 
 
-python convert_to_yolo_format.py \
+python monitoring/convert_to_yolo_format.py \
     --config_file groundingdino/config/GroundingDINO_SwinT_OGC.py \
     --checkpoint_path /home/aic/.cache/huggingface/hub/models--ShilongLiu--GroundingDINO/snapshots/a94c9b567a2a374598f05c584e96798a170c56fb/groundingdino_swint_ogc.pth \
     --input medSample/ \

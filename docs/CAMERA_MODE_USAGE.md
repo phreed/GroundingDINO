@@ -2,7 +2,7 @@
 
 ## 功能概述
 
-[`video_screen_digit_extractor.py`](../video_screen_digit_extractor.py) 現在支援兩種模式：
+[`monitoring/video_screen_digit_extractor.py`](../monitoring/video_screen_digit_extractor.py) 現在支援兩種模式：
 1. **影片檔案模式** - 處理預錄的影片檔案
 2. **攝影機即時模式** - 即時處理攝影機串流
 
@@ -12,13 +12,13 @@
 
 ```bash
 # 基本攝影機模式
-python video_screen_digit_extractor.py --camera --api_key YOUR_OPENAI_API_KEY
+python monitoring/video_screen_digit_extractor.py --camera --api_key YOUR_OPENAI_API_KEY
 
 # 指定目標資料類型
-python video_screen_digit_extractor.py --camera --api_key YOUR_API_KEY --target_data medical_values
+python monitoring/video_screen_digit_extractor.py --camera --api_key YOUR_API_KEY --target_data medical_values
 
 # 自定義處理間隔
-python video_screen_digit_extractor.py --camera --api_key YOUR_API_KEY --interval 5
+python monitoring/video_screen_digit_extractor.py --camera --api_key YOUR_API_KEY --interval 5
 ```
 
 ### 參數說明
@@ -45,7 +45,7 @@ python video_screen_digit_extractor.py --camera --api_key YOUR_API_KEY --interva
 
 #### 1. 基本醫療數值監控
 ```bash
-python video_screen_digit_extractor.py \
+python monitoring/video_screen_digit_extractor.py \
   --camera \
   --api_key sk-your-api-key \
   --target_data medical_values \
@@ -54,7 +54,7 @@ python video_screen_digit_extractor.py \
 
 #### 2. 監控特定數值
 ```bash
-python video_screen_digit_extractor.py \
+python monitoring/video_screen_digit_extractor.py \
   --camera \
   --api_key sk-your-api-key \
   --target_data "heart_rate,blood_pressure,temperature" \
@@ -63,7 +63,7 @@ python video_screen_digit_extractor.py \
 
 #### 3. 高頻數字監控
 ```bash
-python video_screen_digit_extractor.py \
+python monitoring/video_screen_digit_extractor.py \
   --camera \
   --api_key sk-your-api-key \
   --target_data numbers \
@@ -73,7 +73,7 @@ python video_screen_digit_extractor.py \
 
 #### 4. 使用不同攝影機
 ```bash
-python video_screen_digit_extractor.py \
+python monitoring/video_screen_digit_extractor.py \
   --camera \
   --api_key sk-your-api-key \
   --camera_index 1 \

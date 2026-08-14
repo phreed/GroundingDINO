@@ -134,7 +134,7 @@ templates/
 pkill -f "python.*web_app.py"
 
 # 啟動新版本
-python web_app.py
+python monitoring/web_app.py
 ```
 
 2. **訪問應用程式**：
@@ -262,7 +262,7 @@ python -c "from mongo_manager import start_local_mongodb; start_local_mongodb()"
 
 ### 問題：圖片無法顯示
 **原因：** 圖片路徑錯誤  
-**解決：** 確認已使用最新版本的 `web_app.py`（已修正路徑轉換邏輯）
+**解決：** 確認已使用最新版本的 `monitoring/web_app.py`（已修正路徑轉換邏輯）
 
 ## 🔮 未來改進方向
 

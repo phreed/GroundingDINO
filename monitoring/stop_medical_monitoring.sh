@@ -1,9 +1,12 @@
 #!/bin/bash
 
-# 醫療監控系統停止腳本（無 Docker 版本）
-# 停止 Medical MongoDB Exporter
+# Resolve sibling scripts and config regardless of where this is invoked from.
+cd "$(dirname "$0")"
 
-set -e
+# 醫療監控系統停止腳本
+# 停止 medical_mongodb_exporter.py、Prometheus 和 Grafana 服務
+
+set -e  # 遇到錯誤立即退出
 
 # 定義顏色輸出
 RED='\033[0;31m'
@@ -34,8 +37,8 @@ stop_medical_exporter() {
     log_info "停止 Medical MongoDB Exporter..."
     
     # 通過 PID 檔案停止
-    if [ -f "medical_exporter_simple.pid" ]; then
-        local pid=$(cat medical_exporter_simple.pid)
+    if [ -f "medical_exporter.pid" ]; then
+        local pid=$(cat medical_exporter.pid)
         if ps -p $pid > /dev/null 2>&1; then
             kill $pid
             sleep 3
@@ -43,11 +46,11 @@ stop_medical_exporter() {
                 log_warning "進程 $pid 仍在運行，強制終止..."
                 kill -9 $pid
             fi
-            rm -f medical_exporter_simple.pid
+            rm -f medical_exporter.pid
             log_success "Medical Exporter (PID: $pid) 已停止"
         else
             log_warning "PID $pid 的進程已不存在"
-            rm -f medical_exporter_simple.pid
+            rm -f medical_exporter.pid
         fi
     else
         log_info "未找到 PID 檔案，嘗試按進程名稱終止..."
@@ -72,66 +75,115 @@ stop_medical_exporter() {
     fi
 }
 
-# 檢查端口狀態
-check_port_status() {
-    log_info "檢查端口狀態..."
+# 停止 Docker 監控服務
+stop_monitoring_services() {
+    log_info "停止 Prometheus 和 Grafana 服務..."
     
-    if netstat -tuln 2>/dev/null | grep -q ":8000 "; then
-        log_warning "Medical Exporter (端口 8000) 仍在使用中"
+    if [ -f "docker-compose.monitoring.yml" ]; then
+        # 停止所有監控服務
+        if docker-compose -f docker-compose.monitoring.yml down 2>/dev/null; then
+            log_success "Docker 監控服務已停止"
+        else
+            log_warning "停止 Docker 服務時出現問題，可能服務未在運行"
+        fi
+        
+        # 清理相關容器（如果存在）
+        local containers=(
+            "medical-prometheus"
+            "medical-grafana" 
+            "medical-alertmanager"
+            "medical-node-exporter"
+        )
+        
+        for container in "${containers[@]}"; do
+            if docker ps -q -f name="$container" | grep -q .; then
+                log_info "停止容器: $container"
+                docker stop "$container" > /dev/null 2>&1 || true
+                docker rm "$container" > /dev/null 2>&1 || true
+            fi
+        done
     else
-        log_success "Medical Exporter (端口 8000) 已釋放"
+        log_warning "未找到 docker-compose.monitoring.yml 檔案"
     fi
 }
 
-# 清理檔案
+# 清理日誌和臨時檔案
 cleanup_files() {
     log_info "清理臨時檔案..."
     
     # 清理 PID 檔案
-    rm -f medical_exporter_simple.pid
+    rm -f medical_exporter.pid
     
     # 詢問是否清理日誌
     if [ "$1" != "--keep-logs" ]; then
         read -p "是否要清理日誌檔案? [y/N]: " -n 1 -r
         echo
         if [[ $REPLY =~ ^[Yy]$ ]]; then
-            rm -f medical_exporter_simple.log
+            rm -f medical_exporter.log
             log_success "日誌檔案已清理"
         else
-            log_info "保留日誌檔案: medical_exporter_simple.log"
+            log_info "保留日誌檔案: medical_exporter.log"
         fi
     else
-        log_info "保留日誌檔案: medical_exporter_simple.log"
+        log_info "保留日誌檔案: medical_exporter.log"
     fi
+}
+
+# 檢查端口狀態
+check_port_status() {
+    local ports=(8000 9090 3001 9093)
+    local port_names=("Medical Exporter" "Prometheus" "Grafana" "AlertManager")
+    
+    log_info "檢查端口狀態..."
+    
+    for i in "${!ports[@]}"; do
+        local port=${ports[$i]}
+        local name=${port_names[$i]}
+        
+        if netstat -tuln 2>/dev/null | grep -q ":$port "; then
+            log_warning "$name (端口 $port) 仍在使用中"
+        else
+            log_success "$name (端口 $port) 已釋放"
+        fi
+    done
 }
 
 # 顯示停止狀態
 display_stop_status() {
     echo ""
     echo "=========================================="
-    echo "🛑 醫療監控系統已停止（無 Docker 版本）"
+    echo "🛑 醫療監控系統已停止"
     echo "=========================================="
     echo ""
     echo "💡 後續操作："
-    echo "  • 重新啟動系統: ./start_medical_monitoring_nodocr.sh"
-    echo "  • 查看留存的日誌: cat medical_exporter_simple.log"
+    echo "  • 重新啟動系統: ./start_medical_monitoring.sh"
+    echo "  • 查看留存的日誌: cat medical_exporter.log"
+    echo "  • 檢查系統狀態: ./test_medical_monitoring.sh"
     echo ""
     echo "📁 保留的檔案："
-    if [ -f "medical_exporter_simple.log" ]; then
-        echo "  • 日誌檔案: medical_exporter_simple.log ($(du -h medical_exporter_simple.log | cut -f1))"
+    if [ -f "medical_exporter.log" ]; then
+        echo "  • 日誌檔案: medical_exporter.log ($(du -h medical_exporter.log | cut -f1))"
     fi
+    echo "  • Docker 數據卷: prometheus-data, grafana-data"
+    echo ""
+    echo "🗑️  完全清理（可選）："
+    echo "  • docker-compose -f docker-compose.monitoring.yml down -v"
+    echo "  • rm -f medical_exporter.log"
     echo ""
     echo "=========================================="
 }
 
 # 主函數
 main() {
-    echo "🛑 醫療監控系統停止腳本（無 Docker 版本）"
-    echo "==========================================="
+    echo "🛑 醫療監控系統停止腳本"
+    echo "=================================="
     echo ""
     
     # 停止 Medical Exporter
     stop_medical_exporter
+    
+    # 停止監控服務
+    stop_monitoring_services
     
     # 等待服務完全停止
     log_info "等待服務完全停止..."
@@ -151,7 +203,7 @@ main() {
 
 # 顯示幫助信息
 show_help() {
-    echo "醫療監控系統停止腳本（無 Docker 版本）"
+    echo "醫療監控系統停止腳本"
     echo ""
     echo "用法: $0 [選項]"
     echo ""

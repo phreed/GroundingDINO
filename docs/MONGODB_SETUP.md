@@ -30,7 +30,7 @@ pip install -r requirements.txt
 
 ```bash
 # 啟動 Web 應用程式（會自動啟動 MongoDB）
-python web_app.py
+python monitoring/web_app.py
 ```
 
 ## 功能特點
@@ -254,7 +254,7 @@ conda install -c conda-forge mongodb
 ```
 
 ### 端口衝突
-如果 27017 端口被佔用，可以修改 `mongo_manager.py` 中的端口設定：
+如果 27017 端口被佔用，可以修改 `monitoring/mongo_manager.py` 中的端口設定：
 ```python
 mongo_manager = LocalMongoDBManager(port=27018)
 ```
@@ -269,7 +269,7 @@ ls -la mongodb_data/
 ## 進階配置
 
 ### 自定義 MongoDB 配置
-可以修改 `mongodb_config/mongod.conf` 來自定義 MongoDB 設定：
+可以修改 `monitoring/mongodb_config/mongod.conf` 來自定義 MongoDB 設定：
 
 ```yaml
 storage:

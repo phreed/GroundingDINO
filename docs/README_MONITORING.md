@@ -68,7 +68,7 @@ graph TB
 
 3. **啟動監控系統**
    ```bash
-   ./start_medical_monitoring.sh
+   ./monitoring/start_medical_monitoring.sh
    ```
 
 4. **訪問服務**
@@ -82,13 +82,13 @@ graph TB
 
 ```bash
 # 啟動所有服務
-./start_medical_monitoring.sh
+./monitoring/start_medical_monitoring.sh
 
 # 停止所有服務
-./stop_medical_monitoring.sh
+./monitoring/stop_medical_monitoring.sh
 
 # 執行系統測試
-./test_medical_monitoring.sh
+./monitoring/test_medical_monitoring.sh
 ```
 
 ---
@@ -175,7 +175,7 @@ graph TB
 
 ### 警報配置檔案
 
-警報規則定義在 [`alerts/medical_alerts.yml`](../alerts/medical_alerts.yml) 中，支持客製化修改。
+警報規則定義在 [`monitoring/alerts/medical_alerts.yml`](../monitoring/alerts/medical_alerts.yml) 中，支持客製化修改。
 
 ---
 
@@ -183,7 +183,7 @@ graph TB
 
 ### Medical Exporter 配置
 
-編輯 [`medical_mongodb_exporter.py`](../medical_mongodb_exporter.py) 中的參數：
+編輯 [`monitoring/medical_mongodb_exporter.py`](../monitoring/medical_mongodb_exporter.py) 中的參數：
 
 ```python
 exporter = MedicalMongoExporter(
@@ -202,12 +202,12 @@ export MONGODB_URI="mongodb://localhost:27017"
 export DATABASE_NAME="medical_monitor_db"
 
 # 或使用命令行參數
-python3 medical_mongodb_exporter.py --mongodb-uri mongodb://localhost:27017
+python3 monitoring/medical_mongodb_exporter.py --mongodb-uri mongodb://localhost:27017
 ```
 
 ### Prometheus 設定
 
-編輯 [`prometheus.yml`](../prometheus.yml) 來調整抓取間隔或添加新的監控目標。
+編輯 [`monitoring/prometheus.yml`](../monitoring/prometheus.yml) 來調整抓取間隔或添加新的監控目標。
 
 ---
 
@@ -222,7 +222,7 @@ python3 medical_mongodb_exporter.py --mongodb-uri mongodb://localhost:27017
 python3 -c "from mongo_manager import start_local_mongodb; start_local_mongodb()"
 
 # 2. 啟動 Medical Exporter
-python3 medical_mongodb_exporter.py
+python3 monitoring/medical_mongodb_exporter.py
 
 # 3. 啟動監控服務
 docker-compose -f docker-compose.monitoring.yml up -d
@@ -230,13 +230,13 @@ docker-compose -f docker-compose.monitoring.yml up -d
 
 ### 自定義警報
 
-1. 編輯 [`alerts/medical_alerts.yml`](../alerts/medical_alerts.yml)
+1. 編輯 [`monitoring/alerts/medical_alerts.yml`](../monitoring/alerts/medical_alerts.yml)
 2. 重啟 Prometheus: `docker-compose -f docker-compose.monitoring.yml restart prometheus`
 
 ### 添加新設備支持
 
-1. 更新 [`templates/`](../templates/) 目錄中的設備模板
-2. 修改 [`medical_mongodb_exporter.py`](../medical_mongodb_exporter.py) 中的設備映射
+1. 更新 [`monitoring/templates/`](../monitoring/templates/) 目錄中的設備模板
+2. 修改 [`monitoring/medical_mongodb_exporter.py`](../monitoring/medical_mongodb_exporter.py) 中的設備映射
 3. 重新部署系統
 
 ---
@@ -329,7 +329,7 @@ GroundingDINO/
 
 要添加新的醫療指標：
 
-1. 在 [`medical_mongodb_exporter.py`](../medical_mongodb_exporter.py) 中添加新的 Prometheus 指標
+1. 在 [`monitoring/medical_mongodb_exporter.py`](../monitoring/medical_mongodb_exporter.py) 中添加新的 Prometheus 指標
 2. 更新 `_update_vital_signs()` 方法處理新參數
 3. 添加對應的警報規則
 4. 更新 Grafana 儀表板
@@ -358,7 +358,7 @@ GroundingDINO/
 如需技術支持，請查閱：
 - [`TROUBLESHOOTING.md`](TROUBLESHOOTING.md) - 故障排除指南
 - 系統日誌: `medical_exporter.log`
-- 測試工具: `./test_medical_monitoring.sh`
+- 測試工具: `./monitoring/test_medical_monitoring.sh`
 
 ---
 

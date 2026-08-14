@@ -17,8 +17,8 @@ GroundingDINO 的 C++ 擴展模組 `groundingdino._C` 無法載入，原因是�
 
 已在以下檔案中添加自動環境設定代碼：
 
-- `web_app.py` - Web 應用程式
-- `video_screen_digit_extractor.py` - 主要處理腳本
+- `monitoring/web_app.py` - Web 應用程式
+- `monitoring/video_screen_digit_extractor.py` - 主要處理腳本
 - `scripts/setup_environment.py` - 獨立的環境設定工具
 
 ### 2. 環境設定代碼

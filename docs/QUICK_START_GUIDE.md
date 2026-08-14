@@ -5,13 +5,13 @@
 ### 第一步：啟動監控系統
 ```bash
 # 一鍵啟動所有服務
-./start_medical_monitoring.sh
+./monitoring/start_medical_monitoring.sh
 ```
 
 ### 第二步：處理醫療影片（可選）
 ```bash
 # 處理測試影片產生醫療數據
-python3 video_screen_digit_extractor.py \
+python3 monitoring/video_screen_digit_extractor.py \
   --video_path medSample/med20250812-9.mkv \
   --api_key "你的OpenAI_API_KEY" \
   --target_data medical_values
@@ -41,16 +41,16 @@ ls medical_mongodb_exporter.py       # 確認核心檔案存在
 **方法A：使用自動化腳本（推薦）**
 ```bash
 # 啟動完整監控系統
-./start_medical_monitoring.sh
+./monitoring/start_medical_monitoring.sh
 
 # 如果需要停止服務
-./stop_medical_monitoring.sh
+./monitoring/stop_medical_monitoring.sh
 ```
 
 **方法B：手動啟動（僅監控服務）**
 ```bash
 # 僅啟動 MongoDB 和 Medical Exporter
-python3 medical_mongodb_exporter.py --port 8000 --interval 15
+python3 monitoring/medical_mongodb_exporter.py --port 8000 --interval 15
 ```
 
 ### **步驟3：驗證系統運行**
@@ -63,7 +63,7 @@ curl -s http://localhost:8000/metrics | grep patient_heart_rate_bpm
 
 **使用現有測試影片：**
 ```bash
-python3 video_screen_digit_extractor.py \
+python3 monitoring/video_screen_digit_extractor.py \
   --video_path medSample/med20250812-9.mkv \
   --api_key "sk-proj-你的完整OpenAI_API_KEY" \
   --output_dir monitoring_data \
@@ -72,7 +72,7 @@ python3 video_screen_digit_extractor.py \
 
 **處理你的醫療影片：**
 ```bash
-python3 video_screen_digit_extractor.py \
+python3 monitoring/video_screen_digit_extractor.py \
   --video_path "路徑/到/你的/醫療影片.mp4" \
   --api_key "你的OpenAI_API_KEY" \
   --target_data medical_values
@@ -143,7 +143,7 @@ netstat -tuln | grep 8000
 pkill -f medical_mongodb_exporter
 
 # 重新啟動
-python3 medical_mongodb_exporter.py
+python3 monitoring/medical_mongodb_exporter.py
 ```
 
 ### **問題2：沒有看到醫療數據**
@@ -179,7 +179,7 @@ docker-compose -f docker-compose.monitoring.yml restart grafana
 ### **系統測試**
 ```bash
 # 執行完整系統測試
-./test_medical_monitoring.sh
+./monitoring/test_medical_monitoring.sh
 ```
 
 ### **查看日誌**
@@ -200,8 +200,8 @@ tail -f video_processing_test.log
 ## 💡 **使用技巧**
 
 1. **批量處理影片**：可以寫一個簡單的腳本來處理多個影片檔案
-2. **自定義警報**：修改 `alerts/medical_alerts.yml` 來調整警報閾值
-3. **添加新設備**：更新 `templates/` 目錄來支持新的醫療設備
+2. **自定義警報**：修改 `monitoring/alerts/medical_alerts.yml` 來調整警報閾值
+3. **添加新設備**：更新 `monitoring/templates/` 目錄來支持新的醫療設備
 4. **數據匯出**：可以直接從 Prometheus 匯出時間序列數據進行分析
 
 ---

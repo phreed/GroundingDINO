@@ -9,7 +9,7 @@ imagery, and finish in a few seconds.
 
 | File | Covers |
 | --- | --- |
-| `test_yolo_conversion.py` | `calculate_iou`, `calculate_box_area`, `remove_duplicate_detections`, `get_class_mapping`, `convert_to_yolo_format` from `convert_to_yolo_format.py` |
+| `test_yolo_conversion.py` | `calculate_iou`, `calculate_box_area`, `remove_duplicate_detections`, `get_class_mapping`, `convert_to_yolo_format` from `monitoring/convert_to_yolo_format.py` |
 
 ```bash
 pytest tests/            # 22 passed, 3 xfailed
@@ -33,7 +33,7 @@ makes the test suite fail and tells you to remove the marker:
 These came in with upstream PR #452 and were previously loose in the
 repository root. Despite the `test_*.py` names they contain **no assertions** —
 they print results and return `True`/`False` — and they need a CUDA GPU, an
-attached camera or RTSP stream, a running MongoDB, a running `web_app.py`, or
+attached camera or RTSP stream, a running MongoDB, a running `monitoring/web_app.py`, or
 the checkpoints under `weights/`.
 
 Collected by pytest they would pass vacuously and report a green suite that
@@ -54,7 +54,7 @@ import, so it can be run from any directory.
 | `test_frame_extraction.py` | a source video |
 | `test_gpu_mode.py` | CUDA GPU and the compiled `groundingdino._C` extension |
 | `test_iou_filtering.py` | checkpoint in `weights/`, images in `medSample/` |
-| `test_mongodb_api.py` | running MongoDB and `web_app.py` |
+| `test_mongodb_api.py` | running MongoDB and `monitoring/web_app.py` |
 | `test_multi_detection.py` | checkpoint in `weights/`, images in `medSample/` |
 
 ## Elsewhere in the repository
