@@ -1,5 +1,6 @@
 [build-system]
 # XXX: If your project needs other packages to build properly, add them to this list.
-# torch is required at build time because setup.py compiles the CUDA extension.
-requires = ["setuptools >= 64", "torch", "wheel"]
+# torch/torchvision are required at build time because setup.py compiles the CUDA
+# extension; ninja makes that compile substantially faster when available.
+requires = ["setuptools >= 64", "wheel", "torch", "torchvision", "ninja"]
 build-backend = "setuptools.build_meta"
