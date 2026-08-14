@@ -12,8 +12,7 @@ observed on the old tree.
 Not every merged PR is represented. Some cannot be demonstrated in a CPU-only
 environment (the CUDA/HIP kernel changes in #383/#409/#415/#449/#459/#462,
 the sm_120 gencode in #424), and some are forward-looking rather than
-currently-broken -- see test_yolo_conversion.py's companion notes and the
-"not demonstrated" list in tests/README.md.
+currently-broken. See the "Not covered" section of tests/README.md.
 """
 
 import ast
