@@ -10,10 +10,48 @@ imagery, and finish in a few seconds.
 | File | Covers |
 | --- | --- |
 | `test_yolo_conversion.py` | `calculate_iou`, `calculate_box_area`, `remove_duplicate_detections`, `get_class_mapping`, `convert_to_yolo_format` from `monitoring/convert_to_yolo_format.py` |
+| `test_upstream_regressions.py` | Demonstrates that the merged upstream PRs were needful — each test fails on upstream main and passes here |
 
 ```bash
-pytest tests/            # 22 passed, 3 xfailed
+pytest tests/            # 33 passed, 4 xfailed
 ```
+
+### Were the merged PRs actually needful?
+
+`test_upstream_regressions.py` answers that by construction: every test in it
+was run against a worktree of `pre-integration-backup` (upstream main,
+`856dde2`) as well as against this tree. The result there is **10 failed,
+1 passed** — the single pass being `test_pr423_ordinary_span_is_unaffected`,
+which is the deliberate control confirming the fix changed nothing for
+well-ordered spans.
+
+Demonstrated needful, 8 PRs:
+
+| PR | Without it |
+| --- | --- |
+| #458 | `build_model()` raises `AttributeError: 'BertModel' object has no attribute 'get_head_mask'` on transformers 5.x — **the library cannot construct a model at all** |
+| #447 | `update_cm()` adds false negatives to `tn`, so `fn` is always 0 and `tn` is inflated; `update()` counts every false positive as a true negative |
+| #423 | A span with `right_idx <= left_idx` blanks the whole posmap and returns `''` |
+| #453 | `get_grounding_output` reads `text_prompt`, bound only under `if __name__ == "__main__"`, so importing and calling it raises `NameError` |
+| #414 | `docker_test.py` points at `GroundingDINO_SwinT_OGC.pyy`, which does not exist |
+| #380 | (as merged) `forward()` and `forward_nn()` must agree; the PR as written would have removed the caption API four callers rely on |
+| #460 | No `groundingdino/version.py` |
+| #371 | No `requirements/` split, so opencv-python vs -headless is not selectable |
+
+### Not demonstrated
+
+Being straight about the limits — this covers 8 of the 37 merged PRs:
+
+- **Cannot be tested here** (no GPU, no nvcc, no Apple Silicon): the CUDA and
+  HIP kernel work in #383, #409, #415, #449, #459, #462, the sm_120 gencode in
+  #424, the MPS fixes in #349, and the fp16 kernel path in #279.
+- **Forward-looking rather than currently broken**, checked and confirmed: #417
+  (`timm.models.layers` still resolves via a shim in timm 1.0.28) and #393
+  (`torch.meshgrid` without `indexing=` and `checkpoint` without
+  `use_reentrant=` are warnings, not errors, in torch 2.13). Both are worth
+  having; neither fails today.
+- **Not yet covered**: #295, #299, #313, #319, #329, #346, #357, #372, #376,
+  #381, #419, #433, #452, #455, #461, #463.
 
 The three `xfail`s are not flakiness. They are defects found while vetting
 these helpers, pinned with `strict=True` so that fixing the underlying bug

@@ -54,6 +54,10 @@ def pytest_configure(config):
         "manual: needs a GPU, camera, MongoDB or model checkpoints; "
         "collected only with --run-manual",
     )
+    config.addinivalue_line(
+        "markers",
+        "slow: builds the full model and needs the bert-base-uncased weights",
+    )
 
 
 def pytest_ignore_collect(collection_path, config):
