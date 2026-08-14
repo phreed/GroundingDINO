@@ -58,3 +58,37 @@ python export_model.py -c ../groundingdino/config/GroundingDINO_SwinT_OGC_export
 python convert_tensorrt.py -m ./grounding_dino_sim.onnx -o grounding_dino.trtengine
 python tensorrt_infer.py --engine_path ./grounding_dino.trtengine  -i ../test/cat.jpg -t 'cat' --output_dir ../test/result
 ```
+
+---
+
+## Note on the two exporters (reconciled)
+
+This directory briefly carried two independent ONNX exporters, one from each of
+two merged pull requests. They have been reconciled in favour of
+`export_model.py`.
+
+**`export_model.py` (PR #277)** — the one kept, and the one this document
+describes. It exports a **single** graph by wrapping `forward_nn`, so the text
+encoder is part of the graph. It is the only exporter wired into the rest of
+this directory: `convert_tensorrt.py`, `tensorrt_infer.py`, `onnx_infer.py` and
+`common.py` all assume its output. It also registers a `grid_sampler` symbolic
+for opset < 17 and runs `onnxsim` afterwards.
+
+**`export.py` (PR #380)** — removed. It exported **two** graphs, an `Encoder`
+holding BERT and a `Decoder` taking a pre-computed `last_hidden_state`. That
+split has a genuine advantage — the text encoder runs once and its output is
+reused across images sharing a prompt — but nothing else here consumed its
+output, its ONNX Runtime inference helpers duplicated `onnx_infer.py`, and it
+had no TensorRT path. Its accompanying `sample.py` was a `cv2.imshow` demo of
+the PyTorch API referencing an `asset/cat_dog.jpeg` that is not in the
+repository.
+
+If the split-graph approach is wanted again, the mechanism it relied on is
+still present: `GroundingDINO.forward_nn()` accepts an optional
+`last_hidden_state`, and passing it skips the internal BERT call.
+`groundingdino/util/inference.py:predict()` uses exactly that path today.
+
+Gradient checkpointing has to be off for the tracer to follow the graph.
+`GroundingDINO_SwinT_OGC_export.py` already sets `use_checkpoint = False` and
+`use_transformer_ckpt = False`; alternatively `load_model()` takes a
+`config_overrides` dict.

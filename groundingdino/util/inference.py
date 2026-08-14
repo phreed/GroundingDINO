@@ -33,9 +33,10 @@ def load_model(model_config_path: str, model_checkpoint_path: str, device: str =
                config_overrides: dict = None):
     args = SLConfig.fromfile(model_config_path)
     args.device = device
-    # config_overrides lets a caller change build-time settings without editing the
-    # config file; export_onnx/export.py uses it to switch off gradient
-    # checkpointing, which the ONNX tracer cannot follow.
+    # config_overrides lets a caller change build-time settings without editing
+    # the config file -- for example switching off gradient checkpointing, which
+    # the ONNX tracer cannot follow. The shipped alternative is to point at
+    # GroundingDINO_SwinT_OGC_export.py, which already has it disabled.
     for key, value in (config_overrides or {}).items():
         setattr(args, key, value)
     model = build_model(args)
