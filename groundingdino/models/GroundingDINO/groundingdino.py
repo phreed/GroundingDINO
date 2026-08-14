@@ -295,7 +295,8 @@ class GroundingDINO(nn.Module):
                    last_hidden_state: Tensor = None,
                    **kw):
         # Passing last_hidden_state lets the caller run BERT outside this module.
-        # export.py relies on that so the traced ONNX graph excludes the text encoder.
+        # export_onnx/export.py relies on that so the traced ONNX graph excludes the
+        # text encoder.
         if last_hidden_state is None:
             bert_output = self.bert(input_ids=input_ids,
                                     token_type_ids=token_type_ids,

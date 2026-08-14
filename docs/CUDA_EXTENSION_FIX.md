@@ -19,7 +19,7 @@ GroundingDINO 的 C++ 擴展模組 `groundingdino._C` 無法載入，原因是�
 
 - `web_app.py` - Web 應用程式
 - `video_screen_digit_extractor.py` - 主要處理腳本
-- `setup_environment.py` - 獨立的環境設定工具
+- `scripts/setup_environment.py` - 獨立的環境設定工具
 
 ### 2. 環境設定代碼
 
@@ -48,7 +48,7 @@ except ImportError as e:
 如果需要手動測試環境設定，可以運行：
 
 ```bash
-python setup_environment.py
+python scripts/setup_environment.py
 ```
 
 ## 驗證結果
@@ -112,7 +112,7 @@ python setup_environment.py
 
 ```bash
 # 測試環境設定
-python setup_environment.py
+python scripts/setup_environment.py
 
 # 測試模型載入
 python -c "
