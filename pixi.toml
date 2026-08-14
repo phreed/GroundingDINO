@@ -19,6 +19,8 @@ addict = ">=2.4.0"
 yapf = ">=0.40.1"
 numpy = ">=1.26.0"
 pycocotools = ">=2.0.6"
+termcolor = ">=2.0.0"      # groundingdino/util/logger.py
+matplotlib = ">=3.5.0"     # groundingdino/util/visualizer.py
 
 [pypi-dependencies]
 # Not on conda-forge under this name.

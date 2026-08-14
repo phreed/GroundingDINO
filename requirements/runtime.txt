@@ -7,3 +7,7 @@ timm>=0.9.7
 numpy>=1.26.0
 supervision>=0.22.0
 pycocotools>=2.0.6
+# groundingdino/util/logger.py imports termcolor at module level;
+# groundingdino/util/visualizer.py imports matplotlib. Neither was declared.
+termcolor>=2.0.0
+matplotlib>=3.5.0

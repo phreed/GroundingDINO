@@ -13,14 +13,15 @@ containing an assertion, and no CI.
 | `test_batched_model.py` | the batched float16 API from PR #279 |
 | `test_training.py` | PR #376's box maths, dataset and collation |
 | `test_config_and_misc.py` | `SLConfig`, `NestedTensor`, batching, metrics |
+| `test_io_and_logging.py` | `slio` handlers, `time_counter`, `setup_logger`, `visualizer` helpers |
 
-Coverage is **57%** overall, or **30%** from the fast tests alone
+Coverage is **62%** overall, or **35%** from the fast tests alone
 (`pytest tests/ -m "not slow"`, ~7 seconds). The gap between the two is code
 executed by the twelve `slow` tests while building a model — executed, not
 asserted, so treat the lower figure as the honest one.
 
 ```bash
-pytest tests/            # 206 passed
+pytest tests/            # 240 passed
 ```
 
 ## Were the merged upstream PRs actually needful?
