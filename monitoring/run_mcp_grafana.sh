@@ -18,4 +18,5 @@ fi
 
 # Run the server
 # Use -t stdio for MCP clients
-./mcp-grafana/dist/mcp-grafana -t stdio "$@"
+# mcp-grafana lives at the repository root, one level up from this script.
+../mcp-grafana/dist/mcp-grafana -t stdio "$@"
