@@ -209,11 +209,8 @@ def test_missing_class_file_falls_back_to_defaults():
     assert get_class_mapping("/nonexistent/classes.txt") == get_class_mapping(None)
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "DEFECT: get_class_mapping does not skip blank lines, so a classes.txt with "
-    "a trailing or embedded blank line yields an empty-string class and shifts "
-    "every later class id."))
 def test_blank_lines_in_class_file_are_ignored():
+    """Regression: a blank line used to become a class named "" and shift ids."""
     import tempfile, os
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as fh:
         fh.write("screen\n\nmonitor\n")
@@ -229,39 +226,41 @@ def test_blank_lines_in_class_file_are_ignored():
 # --------------------------------------------------------------------------
 
 def test_in_bounds_box_passes_through_unchanged():
-    out = convert_to_yolo_format([torch.tensor([0.5, 0.5, 0.4, 0.4])], 640, 480)
+    out = convert_to_yolo_format([torch.tensor([0.5, 0.5, 0.4, 0.4])])
     assert [float(v) for v in out[0]] == pytest.approx([0.5, 0.5, 0.4, 0.4])
 
 
 def test_each_box_yields_four_values():
     out = convert_to_yolo_format(
-        [torch.tensor([0.5, 0.5, 0.4, 0.4]), torch.tensor([0.2, 0.2, 0.1, 0.1])], 640, 480)
+        [torch.tensor([0.5, 0.5, 0.4, 0.4]), torch.tensor([0.2, 0.2, 0.1, 0.1])])
     assert len(out) == 2
     assert all(len(b) == 4 for b in out)
 
 
 def test_negative_and_oversized_components_are_clamped_into_unit_range():
-    out = convert_to_yolo_format([torch.tensor([-0.3, 1.4, 2.0, -0.5])], 640, 480)
+    out = convert_to_yolo_format([torch.tensor([-0.3, 1.4, 2.0, -0.5])])
     cx, cy, w, h = (float(v) for v in out[0])
     assert 0.0 <= cx <= 1.0 and 0.0 <= cy <= 1.0
     assert 0.0 <= w <= 1.0 and 0.0 <= h <= 1.0
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "DEFECT: clamping is applied to centre and size independently, so a box can "
-    "still extend past the image edge. cx=0.95 with w=0.50 gives x2=1.20. YOLO "
-    "annotations are expected to lie within the image."))
 def test_clamped_box_stays_inside_the_image():
-    out = convert_to_yolo_format([torch.tensor([0.95, 0.5, 0.5, 0.2])], 640, 480)
+    """Regression: clamping centre and size independently left cx=0.95, w=0.50
+    untouched, so the right edge sat at 1.20. Corners are clipped now."""
+    out = convert_to_yolo_format([torch.tensor([0.95, 0.5, 0.5, 0.2])])
     cx, _, w, _ = (float(v) for v in out[0])
     assert cx + w / 2 <= 1.0 + 1e-6
     assert cx - w / 2 >= -1e-6
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "DEFECT: image_width and image_height are accepted but never used. "
-    "GroundingDINO already emits normalised coordinates, so either the "
-    "parameters should be dropped or the function should genuinely denormalise."))
-def test_image_dimensions_affect_the_result():
-    box = [torch.tensor([0.5, 0.5, 0.4, 0.4])]
-    assert convert_to_yolo_format(box, 640, 480) != convert_to_yolo_format(box, 1, 1)
+def test_takes_no_image_dimensions():
+    """The function used to accept image_width/image_height and never read them.
+
+    GroundingDINO already emits normalised coordinates and YOLO wants normalised
+    coordinates, so there is nothing to scale; the parameters were dropped rather
+    than given a meaning.
+    """
+    import inspect
+
+    params = list(inspect.signature(convert_to_yolo_format).parameters)
+    assert params == ["boxes"]

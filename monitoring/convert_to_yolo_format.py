@@ -230,23 +230,40 @@ def get_grounding_output(model, image, caption, box_threshold, text_threshold=No
     return boxes_filt, pred_phrases, confidences
 
 
-def convert_to_yolo_format(boxes, image_width, image_height):
-    """Convert GroundingDINO boxes to YOLO format."""
+def convert_to_yolo_format(boxes):
+    """Clamp GroundingDINO boxes into the unit square, in YOLO layout.
+
+    GroundingDINO emits normalised [x_center, y_center, width, height], which is
+    already exactly YOLO's layout, so no scaling by image size is needed. That is
+    why this takes no image dimensions -- the image_width/image_height parameters
+    it used to accept were never read.
+
+    Args:
+        boxes: iterable of normalised [x_center, y_center, width, height]
+
+    Returns:
+        list of [x_center, y_center, width, height], every corner inside [0, 1]
+    """
     yolo_boxes = []
-    
+
     for box in boxes:
-        # GroundingDINO outputs normalized coordinates (0-1)
-        # Convert from center format to corner format, then to YOLO format
-        x_center, y_center, width, height = box
-        
-        # Ensure coordinates are within valid range
-        x_center = max(0, min(1, x_center))
-        y_center = max(0, min(1, y_center))
-        width = max(0, min(1, width))
-        height = max(0, min(1, height))
-        
-        yolo_boxes.append([x_center, y_center, width, height])
-    
+        x_center, y_center, width, height = (float(v) for v in box)
+
+        # A negative extent has no meaningful corner ordering.
+        width = max(0.0, width)
+        height = max(0.0, height)
+
+        # Clip the corners and rebuild the centre and extent from them. Clamping
+        # the centre and the size independently does not keep the box inside the
+        # image: cx=0.95 with w=0.50 leaves both values in range while the right
+        # edge sits at 1.20.
+        x1 = min(max(x_center - width / 2, 0.0), 1.0)
+        x2 = min(max(x_center + width / 2, 0.0), 1.0)
+        y1 = min(max(y_center - height / 2, 0.0), 1.0)
+        y2 = min(max(y_center + height / 2, 0.0), 1.0)
+
+        yolo_boxes.append([(x1 + x2) / 2, (y1 + y2) / 2, x2 - x1, y2 - y1])
+
     return yolo_boxes
 
 
@@ -254,7 +271,9 @@ def get_class_mapping(classes_file=None):
     """Get or create class mapping."""
     if classes_file and os.path.exists(classes_file):
         with open(classes_file, 'r') as f:
-            classes = [line.strip() for line in f.readlines()]
+            # Skip blank lines: an empty entry would become a class named ""
+            # and shift every subsequent class id.
+            classes = [line.strip() for line in f if line.strip()]
         return {cls: idx for idx, cls in enumerate(classes)}
     else:
         # Default mapping for common screen detection classes
@@ -268,8 +287,7 @@ def process_single_image(image_path, model, text_prompt, box_threshold, text_thr
     try:
         # Load image
         image_pil, image = load_image(image_path)
-        image_width, image_height = image_pil.size
-        
+
         # Get detections
         boxes, pred_phrases, confidences = get_grounding_output(
             model, image, text_prompt, box_threshold, text_threshold, cpu_only=cpu_only
@@ -291,7 +309,7 @@ def process_single_image(image_path, model, text_prompt, box_threshold, text_thr
             print(f"Found {len(boxes)} unique detections for {os.path.basename(image_path)}:")
             
             # Convert to YOLO format
-            yolo_boxes = convert_to_yolo_format(boxes, image_width, image_height)
+            yolo_boxes = convert_to_yolo_format(boxes)
             
             # Generate output filename
             image_name = Path(image_path).stem
@@ -320,7 +338,7 @@ def process_single_image(image_path, model, text_prompt, box_threshold, text_thr
             print(f"Best detection for {os.path.basename(image_path)}: {best_phrase} (confidence: {best_confidence:.3f})")
             
             # Convert to YOLO format
-            yolo_boxes = convert_to_yolo_format(best_box, image_width, image_height)
+            yolo_boxes = convert_to_yolo_format(best_box)
             
             # Determine class ID
             class_id = 0  # Default class

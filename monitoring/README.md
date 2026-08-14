@@ -59,7 +59,8 @@ python monitoring/video_screen_digit_extractor.py --help
 - `run_mcp_grafana.sh` needs the third-party mcp-grafana server. PR #452
   vendored its whole source tree; it now comes from conda-forge instead
   (`pixi add mcp-grafana`), or set `MCP_GRAFANA_BIN` to an existing binary.
-- Three defects in `convert_to_yolo_format.py` are documented and pinned as
-  `xfail` in `tests/test_yolo_conversion.py`.
+- Three defects in `convert_to_yolo_format.py` found while vetting it (blank
+  lines in `classes.txt`, ineffective box clamping, and unused image-size
+  parameters) are fixed and covered by `tests/test_yolo_conversion.py`.
 
 Documentation for this application lives in `docs/`.

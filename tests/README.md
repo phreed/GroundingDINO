@@ -13,7 +13,7 @@ imagery, and finish in a few seconds.
 | `test_upstream_regressions.py` | Demonstrates that the merged upstream PRs were needful — each test fails on upstream main and passes here |
 
 ```bash
-pytest tests/            # 33 passed, 4 xfailed
+pytest tests/            # 37 passed
 ```
 
 ### Were the merged PRs actually needful?
@@ -30,7 +30,7 @@ Demonstrated needful, 8 PRs:
 | PR | Without it |
 | --- | --- |
 | #458 | `build_model()` raises `AttributeError: 'BertModel' object has no attribute 'get_head_mask'` on transformers 5.x — **the library cannot construct a model at all** |
-| #447 | `update_cm()` adds false negatives to `tn`, so `fn` is always 0 and `tn` is inflated; `update()` counts every false positive as a true negative |
+| #447 | `update_cm()` adds false negatives to `tn`, so `fn` is always 0 and `tn` is inflated; `update()` counts every false positive as a true negative. (PR #447's own fix to `update()` was incomplete and is completed here.) |
 | #423 | A span with `right_idx <= left_idx` blanks the whole posmap and returns `''` |
 | #453 | `get_grounding_output` reads `text_prompt`, bound only under `if __name__ == "__main__"`, so importing and calling it raises `NameError` |
 | #414 | `docker_test.py` points at `GroundingDINO_SwinT_OGC.pyy`, which does not exist |
@@ -53,18 +53,27 @@ Being straight about the limits — this covers 8 of the 37 merged PRs:
 - **Not yet covered**: #295, #299, #313, #319, #329, #346, #357, #372, #376,
   #381, #419, #433, #452, #455, #461, #463.
 
-The three `xfail`s are not flakiness. They are defects found while vetting
-these helpers, pinned with `strict=True` so that fixing the underlying bug
-makes the test suite fail and tells you to remove the marker:
+### Defects found by these tests, and fixed
 
-1. **`get_class_mapping` does not skip blank lines.** A `classes.txt` with a
-   trailing or embedded blank line produces an empty-string class and shifts
+Vetting turned up four real bugs. Each was first pinned as an
+`xfail(strict=True)`, then fixed; the tests now assert the corrected behaviour
+and pass.
+
+1. **`APOPMeter.update()` never recorded false negatives.** PR #447 corrected
+   the mask to `(pred==0, gt==1)` but kept adding the result to `self.tn`, so
+   `fn` was always 0 and `tn` was inflated. The four counters now sum to the
+   number of samples.
+2. **`get_class_mapping` did not skip blank lines.** A `classes.txt` with a
+   trailing or embedded blank line produced an empty-string class and shifted
    every later class id, silently corrupting label indices.
-2. **`convert_to_yolo_format` clamps ineffectively.** Centre and size are
-   clamped independently, so a box can still extend past the image edge:
-   `cx=0.95, w=0.50` yields `x2=1.20`.
-3. **`convert_to_yolo_format` ignores `image_width`/`image_height`.** Both
-   parameters are accepted and never used.
+3. **`convert_to_yolo_format` clamped ineffectively.** Centre and size were
+   clamped independently, so a box could still extend past the image edge:
+   `cx=0.95, w=0.50` left `x2=1.20`. Corners are clipped and the centre/extent
+   rebuilt from them, so every output box lies inside the unit square.
+4. **`convert_to_yolo_format` ignored `image_width`/`image_height`.** Both were
+   accepted and never read. GroundingDINO emits normalised coordinates and YOLO
+   wants normalised coordinates, so there is nothing to scale — the parameters
+   were dropped rather than given a meaning.
 
 ## Manual verification scripts
 

@@ -57,18 +57,14 @@ def test_pr447_update_does_not_count_false_positives_as_true_negatives():
     meter.update(pred, gt)
     assert meter.tp == 0
     assert meter.fp == 3
-    # tn should really be 0. It is 1 because update() still adds the false
-    # negative to tn -- the residual defect pinned by the xfail below. What
-    # matters here is that the three false positives are no longer counted.
-    assert meter.tn == 1
+    assert meter.tn == 0        # no true negatives in this input
+    assert meter.fn == 1
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "DEFECT, still present after PR #447: update() corrected the mask to "
-    "(pred==0, gt==1) but kept adding it to self.tn instead of self.fn, so "
-    "false negatives are still counted as true negatives and self.fn is "
-    "always zero. update_cm() was fixed properly; update() was not."))
 def test_pr447_update_records_false_negatives():
+    """PR #447 corrected update()'s mask to (pred==0, gt==1) but kept adding the
+    result to self.tn, so false negatives stayed miscounted and self.fn was
+    always zero. Completed here by adding to self.fn."""
     meter = APOPMeter()
     pred = torch.tensor([1, 1, 0, 0])
     gt = torch.tensor([1, 0, 1, 0])
