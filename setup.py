@@ -130,6 +130,7 @@ def get_extensions():
             "-D__CUDA_NO_HALF_CONVERSIONS__",
             "-D__CUDA_NO_HALF2_OPERATORS__",
             "-gencode=arch=compute_120,code=sm_120",
+            "--allow-unsupported-compiler",
         ]
     else:
         print("Compiling without CUDA/HIP")
