@@ -288,13 +288,13 @@ class APOPMeter:
         self.tp += torch.logical_and(pred == 1, gt == 1).sum().item()
         self.fp += torch.logical_and(pred == 1, gt == 0).sum().item()
         self.tn += torch.logical_and(pred == 0, gt == 0).sum().item()
-        self.tn += torch.logical_and(pred == 1, gt == 0).sum().item()
+        self.fn += torch.logical_and(pred == 0, gt == 1).sum().item()
 
     def update_cm(self, tp, fp, tn, fn):
         self.tp += tp
         self.fp += fp
         self.tn += tn
-        self.tn += fn
+        self.fn += fn
 
 
 def inverse_sigmoid(x, eps=1e-5):
@@ -601,9 +601,12 @@ def get_phrases_from_posmap(
 ):
     assert isinstance(posmap, torch.Tensor), "posmap must be torch.Tensor"
     if posmap.dim() == 1:
-        posmap[0: left_idx + 1] = False
+        if right_idx>left_idx:
+            posmap[0: left_idx + 1] = False
         posmap[right_idx:] = False
         non_zero_idx = posmap.nonzero(as_tuple=True)[0].tolist()
+        #import pdb; pdb.set_trace()
+        #print(f'non_zero_idx={non_zero_idx} tokenized[input_ids]={tokenized["input_ids"]} posmap.shape={posmap.shape} left={left_idx} right={right_idx}')
         token_ids = [tokenized["input_ids"][i] for i in non_zero_idx]
         return tokenizer.decode(token_ids)
     else:

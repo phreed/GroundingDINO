@@ -19,7 +19,7 @@ from typing import List
 
 import torch
 import torch.nn.functional as F
-from torch import nn
+from torch import nn, Tensor
 from torchvision.ops.boxes import nms
 from transformers import AutoTokenizer, BertModel, BertTokenizer, RobertaModel, RobertaTokenizerFast
 
@@ -273,13 +273,39 @@ class GroundingDINO(nn.Module):
         else:
             # import ipdb; ipdb.set_trace()
             tokenized_for_encoder = tokenized
+        input_ids = tokenized.input_ids
+        token_type_ids = tokenized.token_type_ids
+        text_token_mask = tokenized.attention_mask
+        # import pdb; pdb.set_trace()
+        return self.forward_nn(samples,
+                               input_ids,
+                               token_type_ids,
+                               text_token_mask,
+                               text_self_attention_masks,
+                               position_ids,
+                               **kw)
 
-        bert_output = self.bert(**tokenized_for_encoder)  # bs, 195, 768
+    def forward_nn(self,
+                   samples: NestedTensor,
+                   input_ids,
+                   token_type_ids,
+                   text_token_mask,
+                   text_self_attention_masks,
+                   position_ids,
+                   last_hidden_state: Tensor = None,
+                   **kw):
+        # Passing last_hidden_state lets the caller run BERT outside this module.
+        # export_onnx/export.py relies on that so the traced ONNX graph excludes the
+        # text encoder.
+        if last_hidden_state is None:
+            bert_output = self.bert(input_ids=input_ids,
+                                    token_type_ids=token_type_ids,
+                                    attention_mask=text_self_attention_masks,
+                                    position_ids=position_ids)  # bs, 195, 768
+            last_hidden_state = bert_output["last_hidden_state"]
 
-        encoded_text = self.feat_map(bert_output["last_hidden_state"])  # bs, 195, d_model
-        text_token_mask = tokenized.attention_mask.bool()  # bs, 195
-        # text_token_mask: True for nomask, False for mask
-        # text_self_attention_masks: True for nomask, False for mask
+        encoded_text = self.feat_map(last_hidden_state)  # bs, 195, d_model
+        text_token_mask = text_token_mask.bool()  # bs, 195
 
         if encoded_text.shape[1] > self.max_text_len:
             encoded_text = encoded_text[:, : self.max_text_len, :]

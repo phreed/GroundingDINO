@@ -18,6 +18,24 @@
 
 PyTorch implementation and pretrained models for Grounding DINO. For details, see the paper **[Grounding DINO: Marrying DINO with Grounded Pre-Training for Open-Set Object Detection](https://arxiv.org/abs/2303.05499)**.
 
+## ROCm Inference Branch
+
+The `rocm_supported` branch adds AMD ROCm inference support while preserving the upstream CUDA path. On ROCm PyTorch images, `pip install -e .` builds a HIP forward-only `MsDeformAttn` extension for inference; if the extension is unavailable, inference falls back to the PyTorch implementation.
+
+Example ROCm setup:
+
+```bash
+pip install -r requirements.txt
+pip install -e .
+python tools/benchmark_inference.py \
+  --config groundingdino/config/GroundingDINO_SwinT_OGC.py \
+  --checkpoint /path/to/groundingdino_swint_ogc.pth \
+  --image /path/to/image.jpg \
+  --text-prompt "object ."
+```
+
+`torch.compile` and GEMM tuning experiments are optional performance work. The current branch is intended to be usable for foreground detection pipelines first; tuned GEMM config generation is still WIP and requires a rocBLAS clients/dev tuning image.
+
 - 🔥 **[Grounded SAM 2](https://github.com/IDEA-Research/Grounded-SAM-2)** is released now, which combines Grounding DINO with [SAM 2](https://github.com/facebookresearch/segment-anything-2) for any object tracking in open-world scenarios.
 - 🔥 **[Grounding DINO 1.5](https://github.com/IDEA-Research/Grounding-DINO-1.5-API)** is released now, which is IDEA Research's **Most Capable** Open-World Object Detection Model!
 - 🔥 **[Grounding DINO](https://arxiv.org/abs/2303.05499)** and **[Grounded SAM](https://arxiv.org/abs/2401.14159)** are now supported in Huggingface. For more convenient use, you can refer to [this documentation](https://huggingface.co/docs/transformers/model_doc/grounding-dino)
@@ -68,7 +86,7 @@ PyTorch implementation and pretrained models for Grounding DINO. For details, se
 
 - **Open-Set Detection.** Detect **everything** with language!
 - **High Performance.** COCO zero-shot **52.5 AP** (training without COCO data!). COCO fine-tune **63.0 AP**.
-- **Flexible.** Collaboration with Stable Diffusion for Image Editting.
+- **Flexible.** Collaboration with Stable Diffusion for Image Editing.
 
 
 
@@ -102,7 +120,7 @@ Marrying <a href="https://github.com/IDEA-Research/GroundingDINO">Grounding DINO
 - We defaultly choose the boxes whose highest similarities are higher than a `box_threshold`.
 - We extract the words whose similarities are higher than the `text_threshold` as predicted labels.
 - If you want to obtain objects of specific phrases, like the `dogs` in the sentence `two dogs with a stick.`, you can select the boxes with highest text similarities with `dogs` as final outputs. 
-- Note that each word can be split to **more than one** tokens with different tokenlizers. The number of words in a sentence may not equal to the number of text tokens.
+- Note that each word can be split to **more than one** tokens with different tokenizers. The number of words in a sentence may not equal to the number of text tokens.
 - We suggest separating different category names with `.` for Grounding DINO.
 ![model_explain1](.asset/model_explan1.PNG)
 ![model_explain2](.asset/model_explan2.PNG)
@@ -247,6 +265,15 @@ cv2.imwrite("annotated_image.jpg", annotated_frame)
 **Web UI**
 
 We also provide a demo code to integrate Grounding DINO with Gradio Web UI. See the file `demo/gradio_app.py` for more details.
+
+**Running Web UI with Docker**
+
+To run the web UI using Docker, first build and run the container:
+
+```bash
+docker build -t grounding_dino .
+docker run --gpus all --network host -it grounding_dino
+```
 
 **Notebooks**
 

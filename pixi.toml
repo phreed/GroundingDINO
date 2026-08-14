@@ -1,0 +1,46 @@
+[workspace]
+name = "groundingdino"
+description = "Grounding DINO — open-set object detection"
+channels = ["conda-forge", "pytorch"]
+platforms = ["linux-64", "osx-arm64", "win-64"]
+
+# ---------------------------------------------------------------------------
+# Library runtime.
+# Kept deliberately loose; requirements/runtime.txt remains the pip-side source
+# of truth and setup.py still reads it.
+# ---------------------------------------------------------------------------
+[dependencies]
+python = ">=3.9"
+pytorch = ">=2.0.1"
+torchvision = ">=0.15.2"
+transformers = ">=4.49"
+timm = ">=0.9.7"
+addict = ">=2.4.0"
+yapf = ">=0.40.1"
+numpy = ">=1.26.0"
+pycocotools = ">=2.0.6"
+
+[pypi-dependencies]
+# Not on conda-forge under this name.
+supervision = ">=0.22.0"
+
+# ---------------------------------------------------------------------------
+# ONNX / TensorRT export (export_onnx/).
+# ---------------------------------------------------------------------------
+[feature.export.dependencies]
+onnx = "*"
+onnxruntime = "*"
+
+# ---------------------------------------------------------------------------
+# Test environment. See tests/README.md for what is and is not covered.
+# ---------------------------------------------------------------------------
+[feature.test.dependencies]
+pytest = ">=8.0"
+
+[feature.test.tasks]
+test = "pytest tests/"
+
+[environments]
+default = { solve-group = "default" }
+export = { features = ["export"], solve-group = "default" }
+test = { features = ["test"], solve-group = "default" }
