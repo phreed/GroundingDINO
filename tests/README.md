@@ -4,7 +4,7 @@ Upstream GroundingDINO had no test suite: two files named `test_*`, neither
 containing an assertion, and no CI. This directory is the start of one.
 
 ```bash
-pytest tests/            # 12 passed
+pytest tests/            # 30 passed
 ```
 
 ## Were the merged upstream PRs actually needful?
@@ -30,6 +30,28 @@ observable.
 | #380 | (as merged) `forward()` and `forward_nn()` must agree; the PR as written would have removed the caption API four callers rely on |
 | #460 | No `groundingdino/version.py` |
 | #371 | No `requirements/` split, so opencv-python vs -headless is not selectable |
+
+## BatchedModel
+
+`test_batched_model.py` covers the batched float16 inference API that PR #279
+added to `groundingdino/util/inference.py`. The notebook that PR shipped was its
+only usage example and has since been dropped, so this is now the sole coverage.
+
+Most of it is static or classmethod and needs no weights. Three tests are marked
+`slow`: they build a real model on CPU against an empty checkpoint (loaded with
+`strict=False`) and run a two-image batch, about a minute in total.
+
+It found two bugs, both fixed:
+
+1. **`BatchedModel(device="cpu")` crashed with "Torch not compiled with CUDA
+   enabled" on any host without CUDA.** An interaction between two merged PRs,
+   neither wrong alone: #279 wrote `__init__` without forwarding `device=` to
+   `load_model`, harmless while `load_model` ignored it; #456 then made
+   `load_model` apply it, defaulting to `"cuda"`.
+2. **`post_process_result` scaled its input boxes in place** (`bbox_cxcywh *= ...`),
+   so calling it twice on the same batch scaled them twice.
+
+Both are pinned by tests that were confirmed to fail when the fix is reverted.
 
 ## A defect this found, and fixed
 

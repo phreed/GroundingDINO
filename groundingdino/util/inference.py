@@ -383,9 +383,13 @@ class BatchedModel(object):
 
         self._device = device
         self._dtype = getattr(torch, dtype)
+        # device has to be forwarded: load_model defaults to "cuda", so omitting
+        # it here made BatchedModel(device="cpu") fail with "Torch not compiled
+        # with CUDA enabled" on any host without CUDA.
         self._model = load_model(
             model_config_path=model_config_path,
-            model_checkpoint_path=model_checkpoint_path
+            model_checkpoint_path=model_checkpoint_path,
+            device=device
         ).to(device=self._device).to(dtype=self._dtype)
 
         # Compile model if necessary
@@ -422,7 +426,9 @@ class BatchedModel(object):
         bbox_batch, conf_batch, class_id_batch = [], [], []
         source_h, source_w = source_size
         for bbox_cxcywh, conf, phrase, text_prompt in zip(boxes_cxcywh, logits, phrases, text_prompts):
-            bbox_cxcywh *= torch.Tensor([source_w, source_h, source_w, source_h])
+            # Not *=: that scales the caller's tensor in place, so calling this
+            # twice on the same batch would scale the boxes twice.
+            bbox_cxcywh = bbox_cxcywh * torch.Tensor([source_w, source_h, source_w, source_h])
             bbox_xyxy = box_convert(boxes=bbox_cxcywh, in_fmt="cxcywh", out_fmt="xyxy")
 
             # Perform NMS
