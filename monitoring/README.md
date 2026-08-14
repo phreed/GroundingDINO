@@ -25,7 +25,7 @@ relative to this directory.
 | `*.sh` | start/stop/run helpers |
 | `prometheus.yml`, `alerts/`, `mediamtx.yml`, `docker-compose.monitoring.yml`, `Dockerfile.exporter` | service configuration |
 | `templates/`, `static/` | Flask views and assets |
-| `device_templates/`, `device_templates_old/` | per-device OCR region templates |
+| `device_templates/` | per-device OCR region templates |
 | `mongodb_config/` | MongoDB container configuration |
 
 ## Running
@@ -54,7 +54,11 @@ python monitoring/video_screen_digit_extractor.py --help
   `scripts/run_inference_examples.sh` reference a checkpoint under
   `/home/aic/.cache/huggingface/...`.
 - Extra runtime dependencies are listed in `requirements/monitoring.txt`; they
-  are deliberately kept out of the library's `requirements/runtime.txt`.
+  are deliberately kept out of the library's `requirements/runtime.txt`. The
+  same set is declared as the `monitoring` feature in `pixi.toml`.
+- `run_mcp_grafana.sh` needs the third-party mcp-grafana server. PR #452
+  vendored its whole source tree; it now comes from conda-forge instead
+  (`pixi add mcp-grafana`), or set `MCP_GRAFANA_BIN` to an existing binary.
 - Three defects in `convert_to_yolo_format.py` are documented and pinned as
   `xfail` in `tests/test_yolo_conversion.py`.
 

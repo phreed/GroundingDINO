@@ -308,21 +308,26 @@ sequenceDiagram
 
 ```
 GroundingDINO/
-├── medical_mongodb_exporter.py    # 核心導出器
-├── prometheus.yml                 # Prometheus 配置
-├── docker-compose.monitoring.yml  # Docker 編排
-├── alerts/
-│   └── medical_alerts.yml         # 警報規則
 ├── grafana/
 │   ├── dashboards/                # 儀表板定義
-│   └── provisioning/              # 資料源配置  
-├── start_medical_monitoring.sh    # 啟動腳本
-├── stop_medical_monitoring.sh     # 停止腳本
-├── test_medical_monitoring.sh     # 測試腳本
-└── templates/                     # 設備模板
-    ├── philips.txt
-    ├── drager.txt
-    └── manetics.txt
+│   └── provisioning/              # 資料源配置
+└── monitoring/
+    ├── medical_mongodb_exporter.py    # 核心導出器
+    ├── prometheus.yml                 # Prometheus 配置
+    ├── docker-compose.monitoring.yml  # Docker 編排
+    ├── alerts/
+    │   └── medical_alerts.yml         # 警報規則
+    ├── start_medical_monitoring.sh    # 啟動腳本
+    ├── stop_medical_monitoring.sh     # 停止腳本
+    ├── test_medical_monitoring.sh     # 測試腳本
+    ├── templates/                     # Flask 網頁模板
+    └── device_templates/              # 設備模板
+        ├── Philips_mp30.txt
+        ├── drager_infinity_C500.txt
+        ├── drager_infinity_V600.txt
+        ├── Medtronic_INVOS_5100C.txt
+        ├── Osypka_Aesculon_Hemodynamic_Monitor.txt
+        └── SERVO-U Ventilator.txt
 ```
 
 ### 擴展開發

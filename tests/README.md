@@ -98,8 +98,9 @@ import, so it can be run from any directory.
 ## Elsewhere in the repository
 
 The dashboards vendored by PR #452 carry their own real suites:
-`helper-dashboard/tests/` (492 tests), `nl-prometheus-dashboard/backend/tests/`
-(15 tests) and `mcp-grafana/` (`go test ./...`).
+`helper-dashboard/tests/` (492 tests) and `nl-prometheus-dashboard/backend/tests/`
+(15 tests). The vendored `mcp-grafana/` tree, which also carried a Go suite, was
+removed in favour of the conda-forge package.
 
 The GroundingDINO library itself still has no automated tests. The obvious next
 candidates are the pure helpers in `groundingdino/util/box_ops.py` and
