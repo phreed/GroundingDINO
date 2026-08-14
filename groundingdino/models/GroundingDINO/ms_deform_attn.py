@@ -435,8 +435,10 @@ class MultiScaleDeformableAttention(nn.Module):
             and _C_AVAILABLE
             and not _force_msda_fallback()
             # The custom op has no ONNX symbolic, so exporting has to trace the
-            # pure-PyTorch fallback instead (PR #277).
-            and not ExportFlag.is_export
+            # pure-PyTorch fallback instead (PR #277). Note this must go through
+            # current(): ExportFlag.is_export on the class is the property object
+            # itself, which is always truthy.
+            and not ExportFlag.current().is_export
         )
         if use_custom_kernel:
             output_dtype = value.dtype
