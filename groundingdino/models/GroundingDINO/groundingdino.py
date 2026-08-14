@@ -19,7 +19,7 @@ from typing import List
 
 import torch
 import torch.nn.functional as F
-from torch import nn
+from torch import nn, Tensor
 from torchvision.ops.boxes import nms
 from transformers import AutoTokenizer, BertModel, BertTokenizer, RobertaModel, RobertaTokenizerFast
 
@@ -284,7 +284,7 @@ class GroundingDINO(nn.Module):
                                text_self_attention_masks,
                                position_ids,
                                **kw)
-    
+
     def forward_nn(self,
                    samples: NestedTensor,
                    input_ids,
@@ -292,16 +292,19 @@ class GroundingDINO(nn.Module):
                    text_token_mask,
                    text_self_attention_masks,
                    position_ids,
+                   last_hidden_state: Tensor = None,
                    **kw):
-        bert_output = self.bert(input_ids=input_ids,
-                                token_type_ids=token_type_ids,
-                                attention_mask=text_self_attention_masks,
-                                position_ids=position_ids)  # bs, 195, 768
+        # Passing last_hidden_state lets the caller run BERT outside this module.
+        # export.py relies on that so the traced ONNX graph excludes the text encoder.
+        if last_hidden_state is None:
+            bert_output = self.bert(input_ids=input_ids,
+                                    token_type_ids=token_type_ids,
+                                    attention_mask=text_self_attention_masks,
+                                    position_ids=position_ids)  # bs, 195, 768
+            last_hidden_state = bert_output["last_hidden_state"]
 
-        encoded_text = self.feat_map(bert_output["last_hidden_state"])  # bs, 195, d_model
+        encoded_text = self.feat_map(last_hidden_state)  # bs, 195, d_model
         text_token_mask = text_token_mask.bool()  # bs, 195
-        # text_token_mask: True for nomask, False for mask
-        # text_self_attention_masks: True for nomask, False for mask
 
         if encoded_text.shape[1] > self.max_text_len:
             encoded_text = encoded_text[:, : self.max_text_len, :]
