@@ -648,7 +648,7 @@ def accuracy(output, target, topk=(1,)):
 
     res = []
     for k in topk:
-        correct_k = correct[:k].view(-1).float().sum(0)
+        correct_k = correct[:k].reshape(-1).float().sum(0)
         res.append(correct_k.mul_(100.0 / batch_size))
     return res
 
@@ -673,7 +673,11 @@ def interpolate(input, size=None, scale_factor=None, mode="nearest", align_corne
     This will eventually be supported natively by PyTorch, and this
     class can go away.
     """
-    if __torchvision_need_compat_flag < 0.7:
+    # __torchvision_need_compat_flag is a bool. Comparing it against 0.7
+    # inverted the test: on modern torchvision the flag is False, False < 0.7
+    # is True, and this took the compat branch whose _output_size and
+    # _new_empty_tensor imports only run when the flag is true.
+    if __torchvision_need_compat_flag:
         if input.numel() > 0:
             return torch.nn.functional.interpolate(input, size, scale_factor, mode, align_corners)
 

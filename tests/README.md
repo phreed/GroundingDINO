@@ -1,10 +1,26 @@
 # tests/
 
 Upstream GroundingDINO had no test suite: two files named `test_*`, neither
-containing an assertion, and no CI. This directory is the start of one.
+containing an assertion, and no CI.
+
+| File | Covers |
+| --- | --- |
+| `test_upstream_regressions.py` | that the merged PRs were needful — each test fails on upstream main |
+| `test_box_ops.py` | box format conversion, IoU, GIoU, `masks_to_boxes` |
+| `test_vl_utils.py` | caption/token-span construction and the positive map |
+| `test_utils.py` | state-dict cleaning, EMA, best-metric tracking, embedders |
+| `test_inference_api.py` | `Model`, module-level `predict()`, `annotate`, image loading |
+| `test_batched_model.py` | the batched float16 API from PR #279 |
+| `test_training.py` | PR #376's box maths, dataset and collation |
+| `test_config_and_misc.py` | `SLConfig`, `NestedTensor`, batching, metrics |
+
+Coverage is **57%** overall, or **30%** from the fast tests alone
+(`pytest tests/ -m "not slow"`, ~7 seconds). The gap between the two is code
+executed by the twelve `slow` tests while building a model — executed, not
+asserted, so treat the lower figure as the honest one.
 
 ```bash
-pytest tests/            # 30 passed
+pytest tests/            # 206 passed
 ```
 
 ## Were the merged upstream PRs actually needful?
